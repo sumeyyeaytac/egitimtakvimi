@@ -5,7 +5,7 @@ const {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmail
 const F=await import(G+'firebase-firestore.js');
 const C=window.TAKVIM_CONFIG,app=initializeApp(C.firebase),auth=getAuth(app);
 // Bellek önbelleği: hiçbir kayıt (gizli ücretler dahil) cihazda kalıcı saklanmaz.
-const fs=F.initializeFirestore(app,{localCache:F.memoryLocalCache()});
+const fs=F.initializeFirestore(app,{localCache:F.memoryLocalCache(),experimentalForceLongPolling:true});
 const E=e=>{const c=e&&e.code;return{code:c==='permission-denied'?'invalid_argument':c==='resource-exhausted'?'quota_exceeded':c==='invalid-argument'?'invalid_argument':'unavailable',message:(e&&e.message)||''}};
 const W=p=>p.then(x=>x,e=>{throw E(e)});
 const md=s=>({fromCache:s.metadata.fromCache,hasPendingWrites:s.metadata.hasPendingWrites});
