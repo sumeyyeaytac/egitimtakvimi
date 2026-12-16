@@ -1,0 +1,75 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function role() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role; }
+    function admin() { return signed() && role() == 'yonetici'; }
+    function editor() { return signed() && role() in ['yonetici', 'duzenleyici']; }
+    function member() { return signed() && role() in ['yonetici', 'duzenleyici', 'goruntuleyici']; }
+    function meta(n) { return /databases/$(database)/documents/meta/$(n); }
+    // Tek seferlik içe aktarma penceresi: Yönetici açar, aktarım bitince kapanır, bir daha açılamaz.
+    function importing() { return admin() && exists(meta('import')) && get(meta('import')).data.open == true; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    // Kesinleşmiş oturumda kilitli alanlar (yalnız Yönetici değiştirir)
+    function lockKeys() { return ['date', 'start', 'end', 'dateFirm', 'timeFirm', 'status']; }
+    // Değişince geçmiş kaydı zorunlu alanlar
+    function trackKeys() { return ['date', 'start', 'end', 'status', 'dateFirm', 'timeFirm', 'instructor', 'prog', 'instrConf', 'title', 'no']; }
+    function hist(h) { return getAfter(/databases/$(database)/documents/history/$(h)).data; }
+    // Aynı işlemde bu oturum için, bu kullanıcı adına yeni bir geçmiş kaydı yazılmış olmalı
+    function histOk(id) {
+      return request.resource.data.lastHist is string
+        && existsAfter(/databases/$(database)/documents/history/$(request.resource.data.lastHist))
+        && hist(request.resource.data.lastHist).sid == id
+        && hist(request.resource.data.lastHist).by == request.auth.uid;
+    }
+
+    match /users/{uid} {
+      allow read: if member();
+      allow write: if admin();
+      // İlk kurulum: henüz kurulum yapılmamışsa ilk kullanıcı kendini Yönetici olarak kaydeder.
+      allow create: if signed() && request.auth.uid == uid && request.resource.data.role == 'yonetici'
+        && !exists(meta('setup')) && existsAfter(meta('setup'));
+    }
+    match /meta/{id} {
+      allow read: if id == 'setup' || member();
+      allow create: if (id == 'setup' && signed() && !exists(meta('setup'))
+                        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'yonetici')
+                    || (id == 'import' && admin() && request.resource.data.open == true);
+      allow update: if id == 'import' && admin() && resource.data.open == true && request.resource.data.open == false;
+      allow delete: if false;
+    }
+
+    match /sessions/{id} { allow create, update: if importing();
+      allow read: if member();
+      allow create: if editor()
+        && request.resource.data.updatedBy == request.auth.uid
+        && histOk(id);
+      allow update: if editor()
+        && request.resource.data.updatedBy == request.auth.uid
+        && (admin() || resource.data.status != 'kesin' || !changed().hasAny(lockKeys()))
+        && (!changed().hasAny(trackKeys())
+            || (histOk(id) && request.resource.data.lastHist != resource.data.get('lastHist', '')));
+      allow delete: if admin();
+    }
+
+    // Geçmiş: yalnız kendi adına, sunucu saatiyle eklenir; değiştirilemez, silinemez.
+    match /history/{id} { allow create, update: if importing();
+      allow read: if member();
+      allow create: if editor()
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.ts == request.time;
+      allow update, delete: if false;
+    }
+
+    match /proposals/{id} { allow create, update: if importing();
+      allow read: if member();
+      allow create: if editor() && request.resource.data.by == request.auth.uid && request.resource.data.state == 'bekliyor';
+      allow update: if admin() || (editor() && resource.data.by == request.auth.uid && request.resource.data.state == 'geri çekildi');
+      allow delete: if admin();
+    }
+    match /issues/{id} { allow create, update: if importing(); allow read: if member(); allow create, update: if editor(); allow delete: if admin(); }
+    match /programs/{id} { allow create, update: if importing(); allow read: if member(); allow write: if admin(); }
+    match /settings/{id} { allow create, update: if importing(); allow read: if member(); allow write: if admin(); }
+    match /private/{id} { allow create, update: if importing(); allow read, write: if admin(); }
+  }
+}
