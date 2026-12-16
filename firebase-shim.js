@@ -28,7 +28,7 @@ const user={id:async()=>me.uid||null,me:async()=>({id:me.uid}),isOwner:async()=>
  can:async n=>n==='data.write'?me.role!=='goruntuleyici':null,
  profiles:async ids=>{const o={};await Promise.all(ids.map(async id=>{if(names[id]===undefined){try{const s=await F.getDoc(F.doc(fs,'users',id));names[id]=s.exists()?(s.data().name||s.data().username||''):''}catch(e){names[id]=''}}o[id]={name:names[id]}}));return o}};
 // giriş ekranı
-const L=document.createElement('div');L.id='lgn';
+const L=document.createElement('div');L.id='lgn';{const st=document.createElement('style');st.textContent='#lgn [hidden]{display:none!important}';document.head.appendChild(st)};
 L.innerHTML=`<form style="width:min(340px,100%);display:grid;gap:12px"><div><b style="font-size:22px">Eğitim takvimi</b><div style="color:var(--mut);font-size:13px">Özgün Eğitim Sanat · Şuur</div></div>
 <label style="display:grid;gap:4px;font-size:12px;color:var(--mut)">Kullanıcı adı<input name="u" autocomplete="username" autocapitalize="none" spellcheck="false" required style="height:42px;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--sf);color:var(--ink)"></label>
 <label style="display:grid;gap:4px;font-size:12px;color:var(--mut)">Şifre<input name="p" type="password" autocomplete="current-password" required style="height:42px;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--sf);color:var(--ink)"></label>
