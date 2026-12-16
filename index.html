@@ -97,6 +97,7 @@ details.menu small{display:block;color:var(--mut);padding:6px 10px 4px;font-size
  <button type="button" class="btn sm fbt" onclick="document.body.classList.toggle('fo')">Filtre</button>
  <div class="f" id="tbF">
   <details class="menu l" id="fP"><summary class="fbtn" id="fPl">Program</summary><div id="fPm"></div></details>
+  <select id="fBrand" aria-label="Birim"></select>
   <select id="fInstr" aria-label="Eğitmen"></select>
   <select id="fStatus" aria-label="Durum"></select>
   <input type="search" id="fQ" placeholder="Ara" aria-label="Ara">
@@ -310,7 +311,7 @@ const mob=()=>matchMedia('(max-width:600px)').matches;
 
 /* ---------- state ---------- */
 const A={db:null,user:null,me:null,admin:false,write:false,ses:new Map(),prg:new Map(),prop:new Map(),set:{density:4},hist:[],iss:new Map(),fee:new Map(),names:{},got:{s:false},ver:0,desk:null,inst:'unavailable'};
-const U={view:'takvim',sub:'',cur:null,wk:null,ym:null,f:{off:new Set(),instr:'',status:'',q:''},share:false,onlyPend:true};
+const U={view:'takvim',sub:'',cur:null,wk:null,ym:null,f:{off:new Set(),brand:'',instr:'',status:'',q:''},share:false,onlyPend:true};
 try{const s=JSON.parse(localStorage.getItem('mt.ui')||'{}');U.share=!!s.share;if(s.off)U.f.off=new Set(s.off);if(s.sub)U.sub=s.sub;if(s.onlyPend===false)U.onlyPend=false}catch(e){}
 if(!U.sub)U.sub=mob()?'hafta':'ay';
 const keep=()=>{try{localStorage.setItem('mt.ui',JSON.stringify({share:U.share,off:[...U.f.off],sub:U.sub,onlyPend:U.onlyPend}))}catch(e){}};
@@ -349,6 +350,7 @@ const bdur=b=>mm(b.end)-mm(b.start);
 function vis(s){
  const f=U.f;
  if(f.off.has(s.prog))return false;
+ if(f.brand&&(s.brand||P(s.prog).brand)!==f.brand)return false;
  if(f.instr&&s.instructor!==f.instr)return false;
  if(f.status&&s.status!==f.status)return false;
  if(U.share&&(s.status==='taslak'||s.status==='iptal'))return false;
@@ -357,7 +359,7 @@ function vis(s){
 }
 const all=()=>[...A.ses.values()].sort(byT);
 const shown=()=>all().filter(vis);
-const filtered=()=>U.f.off.size||U.f.instr||U.f.status||U.f.q;
+const filtered=()=>U.f.off.size||U.f.brand||U.f.instr||U.f.status||U.f.q;
 
 /* ---------- analysis ---------- */
 let AN=null,ANv=-1;
@@ -412,6 +414,7 @@ function drawChrome(){
  let per='';if(cal){if(U.sub==='ay')per=MO[U.cur.getMonth()]+' '+U.cur.getFullYear();else if(U.sub==='hafta'){const s=U.wk,e=add(s,6);per=s.getMonth()===e.getMonth()?`${s.getDate()}–${e.getDate()} ${MO[e.getMonth()]} ${e.getFullYear()}`:`${s.getDate()} ${MS[s.getMonth()]} – ${e.getDate()} ${MS[e.getMonth()]} ${e.getFullYear()}`}}
  $('#per').textContent=per;
  const ins=[...new Set(all().map(s=>s.instructor).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
+ setOpts('#fBrand','Tüm birimler',Object.entries(BRAND),U.f.brand||'');
  setOpts('#fInstr','Tüm eğitmenler',ins.map(i=>[i,i]),U.f.instr);
  setOpts('#fStatus','Tüm durumlar',Object.entries(ST),U.f.status);
  const ps=progs(),k=JSON.stringify(ps.map(p=>[p.key,p.name,p.color,p.brand]));const m=$('#fPm');
@@ -874,10 +877,11 @@ document.addEventListener('click',e=>{
  if(t.dataset.x){closeMenus();({pdf:xPdf,xlsx:xXlsx,ics:xIcs})[t.dataset.x]();return}
 });
 $('#fPm').addEventListener('change',e=>{const c=e.target.closest('[data-pk]');if(!c)return;c.checked?U.f.off.delete(c.dataset.pk):U.f.off.add(c.dataset.pk);keep();render()});
+$('#fBrand').onchange=e=>{U.f.brand=e.target.value;render()};
 $('#fInstr').onchange=e=>{U.f.instr=e.target.value;render()};
 $('#fStatus').onchange=e=>{U.f.status=e.target.value;render()};
 let qt=0;$('#fQ').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{U.f.q=e.target.value.trim();drawAll()},180)};
-$('#fClear').onclick=()=>{U.f={off:new Set(),instr:'',status:'',q:''};$('#fQ').value='';keep();render()};
+$('#fClear').onclick=()=>{U.f={off:new Set(),brand:'',instr:'',status:'',q:''};$('#fQ').value='';keep();render()};
 $('#mInt').onclick=()=>{U.share=false;keep();render();if(D.id)drawDr()};$('#mShr').onclick=()=>{U.share=true;keep();render();if(D.id)drawDr()};
 $('#bNew').onclick=()=>{closeMenus();openS(null,{})};$('#bSeries').onclick=()=>{closeMenus();openSeries()};
 $('#instBtn').onclick=install;
