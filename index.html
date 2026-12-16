@@ -639,8 +639,8 @@ function drawDr(){
   <label class="full">Eğitmen<input type="text" name="instructor" value="${h(s.instructor)}" list="insl"></label>
   <label>Tarih<input type="date" name="date" value="${h(s.date)}"${locked?' disabled':''}></label>
   <label class="ck"><input type="checkbox" name="dateFirm"${s.dateFirm?' checked':''}${locked?' disabled':''}> Tarih kesin</label>
-  <label>Başlangıç<input type="time" name="start" value="${h(s.start)}"${locked?' disabled':''}></label>
-  <label>Bitiş<input type="time" name="end" value="${h(s.end)}"${locked?' disabled':''}></label>
+  <label>Başlangıç<input type="text" class="hm" inputmode="decimal" placeholder="20:00" maxlength="5" autocomplete="off" name="start" value="${h(s.start)}"${locked?' disabled':''}></label>
+  <label>Bitiş<input type="text" class="hm" inputmode="decimal" placeholder="20:00" maxlength="5" autocomplete="off" name="end" value="${h(s.end)}"${locked?' disabled':''}></label>
   <label class="ck"><input type="checkbox" name="timeFirm"${s.timeFirm?' checked':''}${locked?' disabled':''}> Saat teyitli</label>
   <label>Süre<input type="text" id="durv" value="" disabled></label>
   <label>Durum<select name="status"${locked?' disabled':''}>${opt(ST,s.status)}</select></label>
@@ -690,7 +690,7 @@ function liveCheck(){
  return w;
 }
 function modeBox(m){D.mode=m;const e=$('#drMode');const s=A.ses.get(D.id);
- if(m==='post')e.innerHTML=`<div class="box"><h4>Oturumu ertele</h4><div class="fg"><label>Yeni tarih (biliniyorsa)<input type="date" id="pD"></label><label>Yeni başlangıç<input type="time" id="pS" value="${h(s.start)}"></label><label class="full">Gerekçe (zorunlu)<input type="text" id="pR"></label></div><p class="mut" style="font-size:12.5px">Yeni tarih girerseniz oturum o tarihe taşınır ve “teyit bekleniyor, tarih önerilen” olur. Girmezseniz “ertelendi” olarak işaretlenir ve takvimde üstü çizili kalır.</p><div style="display:flex;gap:8px"><button class="btn pri" id="pGo">${A.direct?'Ertele':'Erteleme öner'}</button><button class="btn" id="mX">Vazgeç</button></div></div>`;
+ if(m==='post')e.innerHTML=`<div class="box"><h4>Oturumu ertele</h4><div class="fg"><label>Yeni tarih (biliniyorsa)<input type="date" id="pD"></label><label>Yeni başlangıç<input type="text" class="hm" inputmode="decimal" placeholder="20:00" maxlength="5" autocomplete="off" id="pS" value="${h(s.start)}"></label><label class="full">Gerekçe (zorunlu)<input type="text" id="pR"></label></div><p class="mut" style="font-size:12.5px">Yeni tarih girerseniz oturum o tarihe taşınır ve “teyit bekleniyor, tarih önerilen” olur. Girmezseniz “ertelendi” olarak işaretlenir ve takvimde üstü çizili kalır.</p><div style="display:flex;gap:8px"><button class="btn pri" id="pGo">${A.direct?'Ertele':'Erteleme öner'}</button><button class="btn" id="mX">Vazgeç</button></div></div>`;
  if(m==='cancel')e.innerHTML=`<div class="box"><h4>Oturumu iptal et</h4><div class="fg"><label class="full">Gerekçe (zorunlu)<input type="text" id="pR"></label></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn dan" id="pGo">${A.direct?'İptal et':'İptal öner'}</button><button class="btn" id="mX">Vazgeç</button></div></div>`;
  if(m==='del')e.innerHTML=`<div class="box"><h4>Kaydı kalıcı olarak sil</h4><p style="font-size:13px">Bu işlem geri alınamaz; takvimden ve dışa aktarımlardan kalkar. Yalnız geçmişte “silindi” satırı kalır. Oturum yapılmayacaksa silmek yerine “İptal et” önerilir.</p><div class="fg"><label class="full">Gerekçe (zorunlu)<input type="text" id="pR"></label></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn dan" id="pGo">Kalıcı olarak sil</button><button class="btn" id="mX">Vazgeç</button></div></div>`;
  $('#mX').onclick=()=>{e.innerHTML='';D.mode=''};$('#pGo').onclick=()=>doMode(m);e.scrollIntoView({block:'nearest'});
@@ -782,7 +782,7 @@ function openSeries(){
  <form id="sf" class="fg"><label>Program<select name="prog">${progs().map(x=>`<option value="${h(x.key)}">${h(x.name)}</option>`).join('')}</select></label>
  <label>Eğitmen<input type="text" name="instructor"></label><label>Oturum adı (isteğe bağlı)<input type="text" name="title"></label><label>İlk oturum no<input type="number" name="no" min="1" value="1"></label>
  <label>İlk tarih<input type="date" name="date" required></label><label>Tekrar<select name="every"><option value="7">Her hafta</option><option value="14">İki haftada bir</option></select></label>
- <label>Oturum sayısı<input type="number" name="n" min="1" max="52" value="6"></label><label>Başlangıç<input type="time" name="start"></label><label>Bitiş (biliniyorsa)<input type="time" name="end"></label></form>
+ <label>Oturum sayısı<input type="number" name="n" min="1" max="52" value="6"></label><label>Başlangıç<input type="text" class="hm" inputmode="decimal" placeholder="20:00" maxlength="5" autocomplete="off" name="start"></label><label>Bitiş (biliniyorsa)<input type="text" class="hm" inputmode="decimal" placeholder="20:00" maxlength="5" autocomplete="off" name="end"></label></form>
  <div id="sp" style="margin-top:12px"></div>
  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" id="sX">Vazgeç</button><button class="btn pri" id="sGo">Seriyi oluştur</button></div>`;
  m.classList.add('on');$('#ov').classList.add('on');
@@ -894,5 +894,14 @@ route();
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>
+/* 24 saat: 20 → 20:00 · 2030 / 20.30 / 20,30 → 20:30 */
+document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains("hm"))return;
+ let v=t.value.trim(),h,m;if(!v){t.value='';return}
+ const p=v.split(/[^0-9]+/).filter(Boolean);
+ if(p.length>=2){h=+p[0];m=+p[1]}else{const d=p[0]||'';if(d.length<=2){h=+d;m=0}else if(d.length<=4){h=+d.slice(0,d.length-2);m=+d.slice(-2)}}
+ if(h>=0&&h<24&&m>=0&&m<60&&h!==undefined){t.value=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');t.setCustomValidity('')}
+ else t.setCustomValidity('Saati 24 saat biçiminde yazın, örn. 20:30');},true);
+</script>
 </body>
 </html>
