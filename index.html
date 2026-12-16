@@ -94,6 +94,7 @@ details.menu small{display:block;color:var(--mut);padding:6px 10px 4px;font-size
 <div class="tb" id="tb"><div class="tbi">
  <div class="g" id="tbD"><button class="ib" data-mv="-1" aria-label="Önceki">‹</button><button class="btn sm" data-mv="0">Bugün</button><button class="ib" data-mv="1" aria-label="Sonraki">›</button><h2 id="per"></h2></div>
  <div class="seg" id="tbS" role="group" aria-label="Takvim görünümü"><button data-sub="ay">Ay</button><button data-sub="hafta">Hafta</button><button data-sub="liste">Liste</button></div>
+ <button type="button" class="btn sm fbt" onclick="document.body.classList.toggle('fo')">Filtre</button>
  <div class="f" id="tbF">
   <details class="menu l" id="fP"><summary class="fbtn" id="fPl">Program</summary><div id="fPm"></div></details>
   <select id="fInstr" aria-label="Eğitmen"></select>
@@ -137,7 +138,7 @@ main{padding:12px 20px 40px}
 .more{border:0;background:none;padding:2px 4px;margin-top:2px;font-size:11.5px;color:var(--mut);text-align:left}
 .more:hover{color:var(--ink);text-decoration:underline}
 .ag{display:none}
-@media(max-width:600px){.mg,.wk,.lgD{display:none!important}.ag{display:block}}
+@media(max-width:600px){.wk,.lgD{display:none!important}.ag{display:block}}
 /* agenda */
 .ag .dy{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .ag .dy>div:first-child b{display:block;font-size:20px;line-height:1;font-weight:600}
@@ -263,6 +264,25 @@ dl.ro dt{font-size:12px;color:var(--mut)}dl.ro dd{margin:0;font-size:13.5px}
 #md.on{display:block}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:7px;font-size:13px;z-index:80;display:none;max-width:calc(100% - 24px)}#toast.on{display:block}
 #pdfwork{position:fixed;left:-99999px;top:0}
+
+.fbt{display:none}
+@media(max-width:600px){
+.fbt{display:inline-flex}.tbi .f{display:none}body.fo .tbi .f{display:flex}
+.mg{grid-template-rows:24px!important;grid-auto-rows:minmax(54px,auto);margin-bottom:12px}
+.mg .wd{height:24px;line-height:24px;padding:0;text-align:center;font-size:10.5px}
+.mg .d{padding:2px 2px 3px;min-height:54px}.mg .dh{font-size:11px}
+.mg .ev{height:auto;min-height:0;display:block;margin-top:2px;padding:1px 2px 1px 3px;border-left-width:2px;font-size:9.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.mg .ev .t{width:auto;font-size:9.5px}.mg .ev .p,.mg .ev .n,.mg .ev .x{display:none}
+.mg .more,.mg .mo{font-size:9.5px}
+.ag .dy{grid-template-columns:40px minmax(0,1fr);gap:8px;padding:8px 0}
+.ag .dy>div:first-child b{font-size:17px}
+.ag .ev{min-height:0;padding:5px 8px;gap:0 6px;font-size:13px;line-height:1.3}
+.ag .ev .t{min-width:0;font-size:12px}.ag .ev .p{font-size:12px}
+.ag .ev .n{padding-left:0;margin-top:1px;font-size:13px}
+.ag .bk{font-size:11.5px;padding:3px 8px}.ag .bk span:first-child{min-width:0}
+main{padding-bottom:90px!important}
+#gbtn{right:12px!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;height:34px!important;padding:0 12px!important;font-size:13px!important}
+}
 </style>
 <div class="ov" id="ov"></div>
 <aside id="dr" aria-hidden="true" aria-label="Ayrıntı"></aside>
@@ -639,8 +659,8 @@ function drawDr(){
   <label class="full">Eğitmen<input type="text" name="instructor" value="${h(s.instructor)}" list="insl"></label>
   <label>Tarih<input type="date" name="date" value="${h(s.date)}"${locked?' disabled':''}></label>
   <label class="ck"><input type="checkbox" name="dateFirm"${s.dateFirm?' checked':''}${locked?' disabled':''}> Tarih kesin</label>
-  <label>Başlangıç<input type="text" class="hm" inputmode="decimal" placeholder="20:00" maxlength="5" autocomplete="off" name="start" value="${h(s.start)}"${locked?' disabled':''}></label>
-  <label>Bitiş<input type="text" class="hm" inputmode="decimal" placeholder="20:00" maxlength="5" autocomplete="off" name="end" value="${h(s.end)}"${locked?' disabled':''}></label>
+  <label>Başlangıç<input type="text" class="hhmm" inputmode="decimal" placeholder="20:00" maxlength="5" autocomplete="off" name="start" value="${h(s.start)}"${locked?' disabled':''}></label>
+  <label>Bitiş<input type="text" class="hhmm" inputmode="decimal" placeholder="20:00" maxlength="5" autocomplete="off" name="end" value="${h(s.end)}"${locked?' disabled':''}></label>
   <label class="ck"><input type="checkbox" name="timeFirm"${s.timeFirm?' checked':''}${locked?' disabled':''}> Saat teyitli</label>
   <label>Süre<input type="text" id="durv" value="" disabled></label>
   <label>Durum<select name="status"${locked?' disabled':''}>${opt(ST,s.status)}</select></label>
@@ -690,7 +710,7 @@ function liveCheck(){
  return w;
 }
 function modeBox(m){D.mode=m;const e=$('#drMode');const s=A.ses.get(D.id);
- if(m==='post')e.innerHTML=`<div class="box"><h4>Oturumu ertele</h4><div class="fg"><label>Yeni tarih (biliniyorsa)<input type="date" id="pD"></label><label>Yeni başlangıç<input type="text" class="hm" inputmode="decimal" placeholder="20:00" maxlength="5" autocomplete="off" id="pS" value="${h(s.start)}"></label><label class="full">Gerekçe (zorunlu)<input type="text" id="pR"></label></div><p class="mut" style="font-size:12.5px">Yeni tarih girerseniz oturum o tarihe taşınır ve “teyit bekleniyor, tarih önerilen” olur. Girmezseniz “ertelendi” olarak işaretlenir ve takvimde üstü çizili kalır.</p><div style="display:flex;gap:8px"><button class="btn pri" id="pGo">${A.direct?'Ertele':'Erteleme öner'}</button><button class="btn" id="mX">Vazgeç</button></div></div>`;
+ if(m==='post')e.innerHTML=`<div class="box"><h4>Oturumu ertele</h4><div class="fg"><label>Yeni tarih (biliniyorsa)<input type="date" id="pD"></label><label>Yeni başlangıç<input type="text" class="hhmm" inputmode="decimal" placeholder="20:00" maxlength="5" autocomplete="off" id="pS" value="${h(s.start)}"></label><label class="full">Gerekçe (zorunlu)<input type="text" id="pR"></label></div><p class="mut" style="font-size:12.5px">Yeni tarih girerseniz oturum o tarihe taşınır ve “teyit bekleniyor, tarih önerilen” olur. Girmezseniz “ertelendi” olarak işaretlenir ve takvimde üstü çizili kalır.</p><div style="display:flex;gap:8px"><button class="btn pri" id="pGo">${A.direct?'Ertele':'Erteleme öner'}</button><button class="btn" id="mX">Vazgeç</button></div></div>`;
  if(m==='cancel')e.innerHTML=`<div class="box"><h4>Oturumu iptal et</h4><div class="fg"><label class="full">Gerekçe (zorunlu)<input type="text" id="pR"></label></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn dan" id="pGo">${A.direct?'İptal et':'İptal öner'}</button><button class="btn" id="mX">Vazgeç</button></div></div>`;
  if(m==='del')e.innerHTML=`<div class="box"><h4>Kaydı kalıcı olarak sil</h4><p style="font-size:13px">Bu işlem geri alınamaz; takvimden ve dışa aktarımlardan kalkar. Yalnız geçmişte “silindi” satırı kalır. Oturum yapılmayacaksa silmek yerine “İptal et” önerilir.</p><div class="fg"><label class="full">Gerekçe (zorunlu)<input type="text" id="pR"></label></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn dan" id="pGo">Kalıcı olarak sil</button><button class="btn" id="mX">Vazgeç</button></div></div>`;
  $('#mX').onclick=()=>{e.innerHTML='';D.mode=''};$('#pGo').onclick=()=>doMode(m);e.scrollIntoView({block:'nearest'});
@@ -782,7 +802,7 @@ function openSeries(){
  <form id="sf" class="fg"><label>Program<select name="prog">${progs().map(x=>`<option value="${h(x.key)}">${h(x.name)}</option>`).join('')}</select></label>
  <label>Eğitmen<input type="text" name="instructor"></label><label>Oturum adı (isteğe bağlı)<input type="text" name="title"></label><label>İlk oturum no<input type="number" name="no" min="1" value="1"></label>
  <label>İlk tarih<input type="date" name="date" required></label><label>Tekrar<select name="every"><option value="7">Her hafta</option><option value="14">İki haftada bir</option></select></label>
- <label>Oturum sayısı<input type="number" name="n" min="1" max="52" value="6"></label><label>Başlangıç<input type="text" class="hm" inputmode="decimal" placeholder="20:00" maxlength="5" autocomplete="off" name="start"></label><label>Bitiş (biliniyorsa)<input type="text" class="hm" inputmode="decimal" placeholder="20:00" maxlength="5" autocomplete="off" name="end"></label></form>
+ <label>Oturum sayısı<input type="number" name="n" min="1" max="52" value="6"></label><label>Başlangıç<input type="text" class="hhmm" inputmode="decimal" placeholder="20:00" maxlength="5" autocomplete="off" name="start"></label><label>Bitiş (biliniyorsa)<input type="text" class="hhmm" inputmode="decimal" placeholder="20:00" maxlength="5" autocomplete="off" name="end"></label></form>
  <div id="sp" style="margin-top:12px"></div>
  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" id="sX">Vazgeç</button><button class="btn pri" id="sGo">Seriyi oluştur</button></div>`;
  m.classList.add('on');$('#ov').classList.add('on');
@@ -896,7 +916,7 @@ route();
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 <script>
 /* 24 saat: 20 → 20:00 · 2030 / 20.30 / 20,30 → 20:30 */
-document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains("hm"))return;
+document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains("hhmm"))return;
  let v=t.value.trim(),h,m;if(!v){t.value='';return}
  const p=v.split(/[^0-9]+/).filter(Boolean);if(!p.length){t.setCustomValidity('Saati 24 saat biçiminde yazın, örn. 20:30');return}
  if(p.length>=2){h=+p[0];m=+p[1]}else{const d=p[0]||'';if(d.length<=2){h=+d;m=0}else if(d.length<=4){h=+d.slice(0,d.length-2);m=+d.slice(-2)}}

@@ -62,7 +62,7 @@ onAuthStateChanged(auth,async u=>{
   if(!su){show();return}
   me={uid:'',role:'goruntuleyici',guest:true,name:'Misafir',username:''};
   window.PWA={account:()=>({...me}),login:()=>show()};
-  const b=document.createElement('button');b.textContent='Giriş yap · Hesap aç';b.onclick=()=>show();
+  const b=document.createElement('button');b.id='gbtn';b.textContent='Giriş yap · Hesap aç';b.onclick=()=>show();
   b.style.cssText='position:fixed;right:16px;bottom:16px;z-index:90;height:40px;padding:0 16px;border:0;border-radius:20px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.18)';
   document.body.appendChild(b);
   window.__resolveReady({db,user,downloads:dl,desktop:null});return}
