@@ -34,3 +34,4 @@ Bibliyoterapi 3. oturum için 12 Şubat ile 5 Şubat arasında seçim · Yayınc
 - Kesin oturum kilidi, zorunlu değişiklik geçmişi ve gizli ücretler aynen geçerli.
 - Yönetici, oturum ve seri formlarındaki Program listesinden "+ Yeni program…" ile program ekler (renk otomatik).
 - Ertele kutusunda +1/+2/+3 hafta kısayolu; Ekle düğmesi Paylaşım modunda da görünür.
+- "Marka" etiketi "Birim" oldu. Birimler: Özgün Eğitim Sanat (ozgun), Şuur Kitap Kulübü (suur), Enstitü 961 (enstitu), Kişisel hesap (kisisel).

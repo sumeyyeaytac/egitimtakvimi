@@ -296,7 +296,7 @@ main{padding-bottom:90px!important}
 const ST={kesin:'Kesinleşti',teyit:'Teyit bekleniyor',taslak:'Taslak',ertelendi:'Ertelendi',iptal:'İptal'};
 const IC={'':'Belirtilmedi',bekleniyor:'Bekleniyor',teyitli:'Teyit edildi',olumsuz:'Olumsuz'};
 const PREP={'':'Belirtilmedi',baslamadi:'Başlamadı',devam:'Devam ediyor',hazir:'Hazır'};
-const BRAND={ozgun:'Özgün Eğitim Sanat',suur:'Şuur Kitap Kulübü'};
+const BRAND={ozgun:'Özgün Eğitim Sanat',suur:'Şuur Kitap Kulübü',enstitu:'Enstitü 961',kisisel:'Kişisel hesap'};
 const DS=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
 const DL=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
 const MO=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
@@ -590,7 +590,7 @@ function vSet(){const W=window.PWA,acc=W?W.account():null;return `<div class="se
  <div class="sh"><h3>Yoğunluk eşiği</h3></div>
  <p>Aynı gün bu sayıda ve üzeri oturum olduğunda gün sarı işaretlenir. ${A.admin&&!U.share?`<input type="number" id="dens" min="2" max="12" value="${+A.set.density||4}" style="width:70px;height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--sf)"> <button class="btn sm" id="densSave">Kaydet</button>`:`Şu an: <b>${+A.set.density||4}</b>. Yalnız Yönetici değiştirebilir.`}</p>
  <div class="sh"><h3>Programlar</h3><span>Renk ve kurallar ortak veride tutulur</span></div>
- <div class="scroll"><table class="stack"><thead><tr><th>Program</th><th>Marka</th><th>Düzen</th><th>Beklenen</th><th>Kayıtlı</th></tr></thead><tbody>${progs().map(p=>`<tr><td style="--c:${h(p.color)}"><span class="pc"></span>${h(p.name)}</td><td>${h(BRAND[p.brand]||'—')}</td><td>${h(p.pattern||'—')}</td><td>${p.expected||'—'}</td><td>${all().filter(s=>s.prog===p.key&&s.status!=='iptal').length}</td></tr>`).join('')}</tbody></table></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Program</th><th>Birim</th><th>Düzen</th><th>Beklenen</th><th>Kayıtlı</th></tr></thead><tbody>${progs().map(p=>`<tr><td style="--c:${h(p.color)}"><span class="pc"></span>${h(p.name)}</td><td>${h(BRAND[p.brand]||'—')}</td><td>${h(p.pattern||'—')}</td><td>${p.expected||'—'}</td><td>${all().filter(s=>s.prog===p.key&&s.status!=='iptal').length}</td></tr>`).join('')}</tbody></table></div>
  <div class="sh"><h3>Roller ve paylaşım</h3></div>
  <p>${W?'Rolü Yönetici “Kullanıcılar” listesinden değiştirir.':'Sayfanın Share menüsünden verilen seviye rolü belirler.'} <b>Editor:</b> Yönetici (kilit açma, silme, ücretler, ayarlar). <b>Contributor:</b> Düzenleyici (oturum ekleme, düzenleme, erteleme, teyit). <b>Viewer:</b> Görüntüleyici (yalnız okuma ve dışa aktarma). Ücretler yalnız Yöneticinin tarayıcısına gönderilir. Kesinleşmiş kayıtların kilidini açmak ve silmek yalnız Yöneticidedir.</p>
  <div class="sh"><h3>Sistem ve veri</h3></div>
@@ -638,7 +638,7 @@ function drawDr(){
  const ro=!A.write||U.share;const locked=!D.isNew&&D.base.status==='kesin'&&!D.unlock;
  const head=`<div class="drh"><div><h3><span class="pl" style="--c:${h(p.color)}"></span>${h(D.isNew?'Yeni oturum':(s.instructor||sname(s)||p.name))}</h3><p>${h(D.isNew?'Taslak olarak kaydedilir':p.name+' · '+fdl(s.date)+' · '+tl(s))}</p></div><button class="x0" id="drX" aria-label="Kapat">×</button></div>`;
  if(ro){
-  const pub=[['Program',p.name],['Marka',BRAND[s.brand||p.brand]||'—'],['Oturum',sname(s)||'—'],['Eğitmen',s.instructor||'—'],['Tarih',fdl(s.date)+(s.date&&!s.dateFirm?' (önerilen)':'')],['Saat',tl(s)+(s.start&&!s.end?' · bitiş belirtilmedi':'')],['Durum',ST[s.status]]];
+  const pub=[['Program',p.name],['Birim',BRAND[s.brand||p.brand]||'—'],['Oturum',sname(s)||'—'],['Eğitmen',s.instructor||'—'],['Tarih',fdl(s.date)+(s.date&&!s.dateFirm?' (önerilen)':'')],['Saat',tl(s)+(s.start&&!s.end?' · bitiş belirtilmedi':'')],['Durum',ST[s.status]]];
   const inn=U.share?[]:[['Eğitmen teyidi',IC[s.instrConf||'']],['Sorumlu',s.owner||'—'],['Hazırlık',PREP[s.prep||'']],['Notlar',s.notes||'—'],['Kaynak',s.src||'—'],['Son güncelleme',fts(s.updatedAt)+' · '+who(s.updatedBy)]];
   $('#dr').innerHTML=head+`<div class="drb">${U.share?'<p class="note i">Paylaşım modu: yalnız genel alanlar gösterilir.</p>':''}<dl class="ro">${[...pub,...inn].map(([a,b])=>`<dt>${a}</dt><dd>${h(b)}</dd>`).join('')}${!U.share&&s.link&&/^https:\/\//.test(s.link)?`<dt>Bağlantı</dt><dd><a href="${h(s.link)}" target="_blank" rel="noopener">${h(s.link)}</a></dd>`:''}</dl>${U.share?'':'<div class="hist" id="hist"></div>'}</div>`;
   $('#drX').onclick=closeDr;if(!U.share)drawHist();return;
@@ -653,7 +653,7 @@ function drawDr(){
  ${D.unlock?'<p class="note w"><b>Kilit açıldı.</b> Kaydederken gerekçe zorunlu.</p>':''}
  <form id="fm" class="fg" autocomplete="off">
   <label>Program<select name="prog">${progs().map(x=>`<option value="${h(x.key)}"${s.prog===x.key?' selected':''}>${h(x.name)}</option>`).join('')}${A.admin?'<option value="__new">+ Yeni program…</option>':''}</select></label>
-  <label>Marka<input type="text" value="${h(BRAND[P(s.prog).brand]||'')}" disabled></label>
+  <label>Birim<input type="text" value="${h(BRAND[P(s.prog).brand]||'')}" disabled></label>
   <label>Oturum adı<input type="text" name="title" value="${h(s.title)}"></label>
   <label>Oturum no<input type="number" name="no" min="1" value="${h(s.no??'')}"></label>
   <label class="full">Eğitmen<input type="text" name="instructor" value="${h(s.instructor)}" list="insl"></label>
@@ -819,7 +819,7 @@ function openSeries(){
 const libs={};
 function lib(u){return libs[u]||(libs[u]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{delete libs[u];no(new Error('lib'))};document.head.appendChild(s)}))}
 async function saveFile(name,data){const d=await claude.use('downloads');if(!d){toast('Bu görünümde dosya indirme kullanılamıyor.');return}try{await d.save({filename:name,data})}catch(e){if(e&&e.code!=='declined')toast('Dosya kaydedilemedi'+(e&&e.code?' ('+e.code+')':''))}}
-function rowsX(){const ic=!U.share;const head=['Tarih','Gün','Başlangıç','Bitiş','Süre (dk)','Program','Marka','Oturum','Eğitmen','Durum','Tarih kesinliği','Saat teyidi'];if(ic)head.push('Eğitmen teyidi','Sorumlu','Hazırlık','Toplantı bağlantısı','Notlar','Kaynak','Son güncelleme','Güncelleyen');
+function rowsX(){const ic=!U.share;const head=['Tarih','Gün','Başlangıç','Bitiş','Süre (dk)','Program','Birim','Oturum','Eğitmen','Durum','Tarih kesinliği','Saat teyidi'];if(ic)head.push('Eğitmen teyidi','Sorumlu','Hazırlık','Toplantı bağlantısı','Notlar','Kaynak','Son güncelleme','Güncelleyen');
  const r=shown().map(s=>{const a=[s.date||'',s.date?DL[dow(pd(s.date))]:'',ft(s.start),ft(s.end),dur(s)??'',P(s.prog).name,BRAND[s.brand||P(s.prog).brand]||'',sname(s),s.instructor,ST[s.status],s.date?(s.dateFirm?'Kesin':'Önerilen'):'Belirlenmedi',s.start?(s.timeFirm?'Teyitli':'Teyitsiz'):'Belirlenmedi'];if(ic)a.push(IC[s.instrConf||''],s.owner,PREP[s.prep||''],s.link,s.notes,s.src||'',fts(s.updatedAt),who(s.updatedBy));return a});return [head,...r]}
 async function xXlsx(){try{await lib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js')}catch(e){toast('Excel kütüphanesi yüklenemedi');return}
  const aoa=rowsX();const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=aoa[0].map((_,i)=>({wch:Math.min(48,Math.max(8,...aoa.map(r=>String(r[i]??'').length))+1)}));ws['!autofilter']={ref:XLSX.utils.encode_range({s:{c:0,r:0},e:{c:aoa[0].length-1,r:aoa.length-1}})};
@@ -929,7 +929,7 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.name!=='prog'
  const prev=[...t.options].find(o=>o.defaultSelected)?.value||t.options[0].value;
  const name=(prompt('Yeni programın tam adı:')||'').trim();if(!name){t.value=prev;t.dispatchEvent(new Event('change',{bubbles:true}));return}
  const short=(prompt('Takvimde görünecek kısa ad:',name.split(/\s+/).slice(0,2).join(' '))||name).trim();
- const brand=confirm('Bu program Şuur Kitap Kulübü programı mı?\nTamam = Şuur · İptal = Özgün Eğitim Sanat')?'suur':'ozgun';
+ const bk=(prompt('Birim numarasını yazın:\n1 = Özgün Eğitim Sanat\n2 = Şuur Kitap Kulübü\n3 = Enstitü 961\n4 = Kişisel hesap','1')||'').trim();const brand={'1':'ozgun','2':'suur','3':'enstitu','4':'kisisel'}[bk];if(!brand){t.value=prev;t.dispatchEvent(new Event('change',{bubbles:true}));return}
  try{const db=await window.claude.use('db');const q=await db.collection('programs').get();const ps=q.docs.map(d=>({id:d.id,...d.data()}));
   const pal=['#3B82B8','#C2410C','#0F766E','#A16207','#7C3AED','#BE185D','#15803D','#4F46E5','#B45309','#0E7490'];
   const color=pal.find(c=>!ps.some(x=>(x.color||'').toLowerCase()===c.toLowerCase()))||pal[ps.length%pal.length];
