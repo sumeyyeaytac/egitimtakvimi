@@ -555,7 +555,7 @@ function bindOps(){
 
 /* ---------- settings ---------- */
 function vSet(){const W=window.PWA,acc=W?W.account():null;return `<div class="sec prose">
- ${W?`<div class="sh"><h3>Hesabım</h3></div>
+ ${W&&acc.guest?`<div class="sh"><h3>Hesabım</h3></div><p>Misafir olarak görüntülüyorsunuz. Değişiklik yapmak için giriş yapın ya da hesap açın.</p><button class="btn" onclick="PWA.login()">Giriş yap · Hesap aç</button>`:''}${W&&!acc.guest?`<div class="sh"><h3>Hesabım</h3></div>
  <p>${h(acc.name||acc.username)} · kullanıcı adı <b>${h(acc.username)}</b> · ${h({yonetici:'Yönetici',duzenleyici:'Düzenleyici',goruntuleyici:'Görüntüleyici'}[acc.role]||acc.role)}</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="password" id="pwOld" placeholder="Mevcut şifre" autocomplete="current-password" style="height:32px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--sf)"><input type="password" id="pwNew" placeholder="Yeni şifre (en az 8 karakter)" autocomplete="new-password" style="height:32px;border:1px solid var(--line);border-radius:6px;padding:0 10px;background:var(--sf)"><button class="btn sm" id="pwGo">Şifreyi değiştir</button><button class="btn sm" id="outGo">Çıkış yap</button></div>
  ${A.admin?`<div class="sh"><h3>Kullanıcılar</h3></div><div id="usrL" class="empty">Yükleniyor…</div>

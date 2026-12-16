@@ -25,3 +25,10 @@
 
 ## Açık operasyonel konular (uygulama içinde: Operasyon → Açık konular)
 Bibliyoterapi 3. oturum için 12 Şubat ile 5 Şubat arasında seçim · Yayıncılıkta eğitmeni belirlenmemiş 3 oturum · Semih Öz'ün yeni tarihi · Rabia Nurullah ve Yaşar Nurullah teyidi · Şehir buluşması saatleri · Şuur 1 kapanış günü.
+
+
+## Güncelleme 16.12.2026
+- Canlı adres: https://sumeyyeaytac.github.io/egitimtakvimi/ · Firebase projesi: ozgun-egitim-takvimi (Spark)
+- Bağlantıyı bilen herkes takvimi girişsiz görür (ücretler hariç).
+- Herkes kendi hesabını açabilir; yeni hesap Düzenleyici olur. Yönetici rolünü yalnız Yönetici verir (Ayarlar → Kullanıcılar).
+- Kesin oturum kilidi, zorunlu değişiklik geçmişi ve gizli ücretler aynen geçerli.

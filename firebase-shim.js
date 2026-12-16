@@ -24,7 +24,7 @@ const commit=(id,data,isNew,hs)=>{const b=F.writeBatch(fs),refs=hs.map(()=>F.doc
 const db={doc:Doc,collection:Col,commit};
 const dl={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return{status:'saved'}}};
 const ROLES=['yonetici','duzenleyici','goruntuleyici'],names={};let me=null;
-const user={id:async()=>me.uid,me:async()=>({id:me.uid}),isOwner:async()=>me.role==='yonetici',canEdit:async()=>me.role==='yonetici',
+const user={id:async()=>me.uid||null,me:async()=>({id:me.uid}),isOwner:async()=>me.role==='yonetici',canEdit:async()=>me.role==='yonetici',
  can:async n=>n==='data.write'?me.role!=='goruntuleyici':null,
  profiles:async ids=>{const o={};await Promise.all(ids.map(async id=>{if(names[id]===undefined){try{const s=await F.getDoc(F.doc(fs,'users',id));names[id]=s.exists()?(s.data().name||s.data().username||''):''}catch(e){names[id]=''}}o[id]={name:names[id]}}));return o}};
 // giriş ekranı
@@ -33,22 +33,39 @@ L.innerHTML=`<form style="width:min(340px,100%);display:grid;gap:12px"><div><b s
 <label style="display:grid;gap:4px;font-size:12px;color:var(--mut)">Kullanıcı adı<input name="u" autocomplete="username" autocapitalize="none" spellcheck="false" required style="height:42px;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--sf);color:var(--ink)"></label>
 <label style="display:grid;gap:4px;font-size:12px;color:var(--mut)">Şifre<input name="p" type="password" autocomplete="current-password" required style="height:42px;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--sf);color:var(--ink)"></label>
 <label id="lgN" hidden style="display:grid;gap:4px;font-size:12px;color:var(--mut)">Adınız<input name="n" style="height:42px;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--sf);color:var(--ink)"></label>
-<button id="lgB" style="height:44px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px">Giriş yap</button><p id="lgE" style="margin:0;min-height:20px;color:var(--red);font-size:13px"></p></form>`;
+<button id="lgB" style="height:44px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px">Giriş yap</button><p id="lgE" style="margin:0;min-height:20px;color:var(--red);font-size:13px"></p><a id="lgM" href="#" style="font-size:13px;color:var(--ink);text-align:center">Hesabın yok mu? Hesap aç</a><a id="lgX" href="#" hidden style="font-size:13px;color:var(--mut);text-align:center">Giriş yapmadan görüntüle</a></form>`;
 L.style.cssText='position:fixed;inset:0;z-index:100;background:var(--bg);display:none;align-items:center;justify-content:center;padding:24px';
 document.body.appendChild(L);
-let setup=false;
+let setup=false,reg=false,busy=false;
+const mode=r=>{reg=r;L.querySelector('#lgN').hidden=!r;L.querySelector('#lgB').textContent=r?'Hesap aç':'Giriş yap';L.querySelector('#lgM').textContent=r?'Hesabın var mı? Giriş yap':'Hesabın yok mu? Hesap aç';L.querySelector('#lgE').textContent=r?'Kendi kullanıcı adını ve en az 8 karakterlik şifreni belirle.':''};
+L.querySelector('#lgM').onclick=e=>{e.preventDefault();mode(!reg)};
+L.querySelector('#lgX').onclick=e=>{e.preventDefault();L.style.display='none'};
 const show=async m=>{L.style.display='flex';L.querySelector('#lgE').textContent=m||'';
  try{setup=!(await F.getDoc(F.doc(fs,'meta','setup'))).exists()}catch(e){setup=false}
+ L.querySelector('#lgM').hidden=setup;L.querySelector('#lgX').hidden=setup||!(me&&me.guest);
  if(setup){L.querySelector('#lgN').hidden=false;L.querySelector('#lgB').textContent='İlk Yönetici hesabını oluştur';if(!m)L.querySelector('#lgE').textContent='İlk kurulum: kendi kullanıcı adınızı ve en az 8 karakterlik şifrenizi belirleyin.'}};
 const MSG={'auth/invalid-credential':'Kullanıcı adı veya şifre hatalı.','auth/wrong-password':'Kullanıcı adı veya şifre hatalı.','auth/user-not-found':'Kullanıcı adı veya şifre hatalı.','auth/too-many-requests':'Çok fazla deneme. Biraz sonra tekrar deneyin.','auth/network-request-failed':'İnternet bağlantısı yok.','auth/weak-password':'Şifre çok zayıf.','auth/requires-recent-login':'Güvenlik için çıkış yapıp yeniden girin.'};
 const em=u=>`${u}@${C.userDomain}`;
 L.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=e.target,u=f.u.value.trim().toLowerCase();if(!/^[a-z0-9._-]{2,30}$/.test(u)){L.querySelector('#lgE').textContent='Kullanıcı adı yalnız küçük harf, rakam, nokta, tire içerebilir.';return}
  if(setup){if(f.p.value.length<8){L.querySelector('#lgE').textContent='Şifre en az 8 karakter olmalı.';return}
   try{const c=await createUserWithEmailAndPassword(auth,em(u),f.p.value);const b=F.writeBatch(fs);b.set(F.doc(fs,'users',c.user.uid),{username:u,name:f.n.value.trim()||u,role:'yonetici'});b.set(F.doc(fs,'meta','setup'),{at:F.serverTimestamp(),by:c.user.uid});await b.commit();location.reload()}catch(x){L.querySelector('#lgE').textContent=MSG[x.code]||'Kurulum yapılamadı.'}return}
+ if(reg){if(f.p.value.length<8){L.querySelector('#lgE').textContent='Şifre en az 8 karakter olmalı.';return}
+  busy=true;L.querySelector('#lgE').textContent='Hesap açılıyor…';
+  try{const c=await createUserWithEmailAndPassword(auth,em(u),f.p.value);await F.setDoc(F.doc(fs,'users',c.user.uid),{username:u,name:f.n.value.trim()||u,role:'duzenleyici'});location.reload()}catch(x){busy=false;L.querySelector('#lgE').textContent=x.code==='auth/email-already-in-use'?'Bu kullanıcı adı alınmış.':MSG[x.code]||'Hesap açılamadı.'}return}
  L.querySelector('#lgE').textContent='Giriş yapılıyor…';
  try{await signInWithEmailAndPassword(auth,em(u),f.p.value);f.p.value=''}catch(x){L.querySelector('#lgE').textContent=MSG[x.code]||'Giriş yapılamadı.'}};
 onAuthStateChanged(auth,async u=>{
- if(!u){if(me)location.reload();else show();return}
+ if(busy)return;
+ if(u&&me&&me.guest){location.reload();return}
+ if(!u){if(me&&!me.guest){location.reload();return}
+  let su=false;try{su=(await F.getDoc(F.doc(fs,'meta','setup'))).exists()}catch(e){}
+  if(!su){show();return}
+  me={uid:'',role:'goruntuleyici',guest:true,name:'Misafir',username:''};
+  window.PWA={account:()=>({...me}),login:()=>show()};
+  const b=document.createElement('button');b.textContent='Giriş yap · Hesap aç';b.onclick=()=>show();
+  b.style.cssText='position:fixed;right:16px;bottom:16px;z-index:90;height:40px;padding:0 16px;border:0;border-radius:20px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.18)';
+  document.body.appendChild(b);
+  window.__resolveReady({db,user,downloads:dl,desktop:null});return}
  let r=null;try{const s=await F.getDoc(F.doc(fs,'users',u.uid));if(s.exists())r=s.data()}catch(e){}
  if(!r||!ROLES.includes(r.role)){await signOut(auth);show('Bu hesaba rol atanmamış. Yöneticiye başvurun.');return}
  me={uid:u.uid,...r};L.style.display='none';

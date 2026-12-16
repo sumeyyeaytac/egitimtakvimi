@@ -29,6 +29,10 @@ service cloud.firestore {
       // İlk kurulum: henüz kurulum yapılmamışsa ilk kullanıcı kendini Yönetici olarak kaydeder.
       allow create: if signed() && request.auth.uid == uid && request.resource.data.role == 'yonetici'
         && !exists(meta('setup')) && existsAfter(meta('setup'));
+      // Bağlantıyı bilen herkes kendi hesabını Düzenleyici olarak açabilir (Yönetici rolü yalnız Yöneticiden).
+      allow create: if signed() && request.auth.uid == uid && exists(meta('setup'))
+        && request.resource.data.role == 'duzenleyici'
+        && request.resource.data.keys().hasOnly(['username', 'name', 'role']);
     }
     match /meta/{id} {
       allow read: if id == 'setup' || member();
@@ -40,7 +44,7 @@ service cloud.firestore {
     }
 
     match /sessions/{id} { allow create, update: if importing();
-      allow read: if member();
+      allow read: if true; // bağlantıyı bilen herkes görür
       allow create: if editor()
         && request.resource.data.updatedBy == request.auth.uid
         && histOk(id);
@@ -54,7 +58,7 @@ service cloud.firestore {
 
     // Geçmiş: yalnız kendi adına, sunucu saatiyle eklenir; değiştirilemez, silinemez.
     match /history/{id} { allow create, update: if importing();
-      allow read: if member();
+      allow read: if true; // bağlantıyı bilen herkes görür
       allow create: if editor()
         && request.resource.data.by == request.auth.uid
         && request.resource.data.ts == request.time;
@@ -62,14 +66,14 @@ service cloud.firestore {
     }
 
     match /proposals/{id} { allow create, update: if importing();
-      allow read: if member();
+      allow read: if true; // bağlantıyı bilen herkes görür
       allow create: if editor() && request.resource.data.by == request.auth.uid && request.resource.data.state == 'bekliyor';
       allow update: if admin() || (editor() && resource.data.by == request.auth.uid && request.resource.data.state == 'geri çekildi');
       allow delete: if admin();
     }
-    match /issues/{id} { allow create, update: if importing(); allow read: if member(); allow create, update: if editor(); allow delete: if admin(); }
-    match /programs/{id} { allow create, update: if importing(); allow read: if member(); allow write: if admin(); }
-    match /settings/{id} { allow create, update: if importing(); allow read: if member(); allow write: if admin(); }
+    match /issues/{id} { allow create, update: if importing(); allow read: if true; allow create, update: if editor(); allow delete: if admin(); }
+    match /programs/{id} { allow create, update: if importing(); allow read: if true; allow write: if admin(); }
+    match /settings/{id} { allow create, update: if importing(); allow read: if true; allow write: if admin(); }
     match /private/{id} { allow create, update: if importing(); allow read, write: if admin(); }
   }
 }
