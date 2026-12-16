@@ -898,7 +898,7 @@ route();
 /* 24 saat: 20 → 20:00 · 2030 / 20.30 / 20,30 → 20:30 */
 document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains("hm"))return;
  let v=t.value.trim(),h,m;if(!v){t.value='';return}
- const p=v.split(/[^0-9]+/).filter(Boolean);
+ const p=v.split(/[^0-9]+/).filter(Boolean);if(!p.length){t.setCustomValidity('Saati 24 saat biçiminde yazın, örn. 20:30');return}
  if(p.length>=2){h=+p[0];m=+p[1]}else{const d=p[0]||'';if(d.length<=2){h=+d;m=0}else if(d.length<=4){h=+d.slice(0,d.length-2);m=+d.slice(-2)}}
  if(h>=0&&h<24&&m>=0&&m<60&&h!==undefined){t.value=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');t.setCustomValidity('')}
  else t.setCustomValidity('Saati 24 saat biçiminde yazın, örn. 20:30');},true);
