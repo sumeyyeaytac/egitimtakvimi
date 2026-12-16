@@ -58,7 +58,7 @@ details.menu.l>div{left:0;right:auto}
 details.menu>div>button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:5px;font-size:13.5px}
 details.menu>div>button:hover{background:var(--sub)}
 details.menu small{display:block;color:var(--mut);padding:6px 10px 4px;font-size:12px}
-@media(max-width:760px){.hd{height:auto;flex-wrap:wrap;padding:8px 12px 0;gap:4px 12px}.hd .bn{order:1}.hm{order:2;margin-left:auto}#nav{order:3;flex-basis:100%;height:40px}.hm .rl,.hm .inst{display:none}}
+@media(max-width:600px){.hd{height:auto;flex-wrap:wrap;padding:8px 12px 0;gap:4px 12px}.hd .bn{order:1}.hm{order:2;margin-left:auto}#nav{order:3;flex-basis:100%;height:40px}.hm .rl,.hm .inst{display:none}}
 </style>
 <header class="hd">
  <div class="bn"><b>Eğitim takvimi</b><span>Özgün Eğitim Sanat · Şuur</span></div>
@@ -89,7 +89,7 @@ details.menu small{display:block;color:var(--mut);padding:6px 10px 4px;font-size
 #fPm .bh{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 2px;font-size:11.5px;color:var(--mut)}
 #fPm .bh button{border:0;background:none;color:var(--mut);font-size:11.5px;text-decoration:underline}
 #alerts{font-size:12.5px;color:var(--mut);text-decoration:none;white-space:nowrap}#alerts b{color:var(--amb);font-weight:600}
-@media(max-width:760px){.tbi{padding:8px 12px;gap:8px}.tbi .f{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:wrap}.tbi .f>*{flex:1 1 140px}.tbi .f>.lnk{flex:none}.tbi select{max-width:none}.tbi input[type=search]{width:auto}#fP>summary{width:100%}#fP>div{left:0;right:auto}#per{font-size:15px}.tbi .end{margin-left:auto}.tbi select,.tbi input[type=search]{font-size:16px}}
+@media(max-width:600px){.tbi{padding:8px 12px;gap:8px}.tbi .f{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:wrap}.tbi .f>*{flex:1 1 140px}.tbi .f>.lnk{flex:none}.tbi select{max-width:none}.tbi input[type=search]{width:auto}#fP>summary{width:100%}#fP>div{left:0;right:auto}#per{font-size:15px}.tbi .end{margin-left:auto}.tbi select,.tbi input[type=search]{font-size:16px}}
 </style>
 <div class="tb" id="tb"><div class="tbi">
  <div class="g" id="tbD"><button class="ib" data-mv="-1" aria-label="Önceki">‹</button><button class="btn sm" data-mv="0">Bugün</button><button class="ib" data-mv="1" aria-label="Sonraki">›</button><h2 id="per"></h2></div>
@@ -108,7 +108,7 @@ details.menu small{display:block;color:var(--mut);padding:6px 10px 4px;font-size
 
 <style>
 main{padding:12px 20px 40px}
-@media(max-width:760px){main{padding:10px 12px 40px}}
+@media(max-width:600px){main{padding:10px 12px 40px}}
 .msg{padding:40px;border:1px dashed var(--line);border-radius:8px;color:var(--mut);text-align:center}
 .lg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:11.5px;color:var(--mut);align-items:center}
 .lg i{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:0}
@@ -137,7 +137,7 @@ main{padding:12px 20px 40px}
 .more{border:0;background:none;padding:2px 4px;margin-top:2px;font-size:11.5px;color:var(--mut);text-align:left}
 .more:hover{color:var(--ink);text-decoration:underline}
 .ag{display:none}
-@media(max-width:760px){.mg,.wk,.lgD{display:none!important}.ag{display:block}}
+@media(max-width:600px){.mg,.wk,.lgD{display:none!important}.ag{display:block}}
 /* agenda */
 .ag .dy{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .ag .dy>div:first-child b{display:block;font-size:20px;line-height:1;font-weight:600}
@@ -248,7 +248,7 @@ aside#dr.on{transform:none}
 .fg .ck{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:13.5px;font-weight:400;min-height:34px}
 .fg .ck input{width:16px;height:16px;min-height:0}
 .fg input:disabled,.fg select:disabled{background:var(--sub);color:var(--mut)}
-@media(max-width:760px){.fg input,.fg select,.fg textarea{font-size:16px}}
+@media(max-width:600px){.fg input,.fg select,.fg textarea{font-size:16px}}
 .note{border-radius:6px;padding:8px 10px;font-size:13px;margin:0 0 10px}
 .note.w{background:var(--ambg)}.note.a{background:color-mix(in srgb,var(--red) 10%,var(--sf))}.note.i{background:var(--sub)}
 .box{border:1px solid var(--line);border-radius:7px;padding:12px;margin-top:12px}.box h4{margin:0 0 8px;font-size:13.5px}
@@ -286,7 +286,7 @@ const APPROVAL=false;
 const FL={...TRACK,owner:'Sorumlu',prep:'Hazırlık',link:'Toplantı bağlantısı',notes:'Notlar'};
 const VIEWS=['takvim','egitimler','egitmenler','operasyon','ayarlar'];
 const OLD={ay:['takvim','ay'],hafta:['takvim','hafta'],liste:['takvim','liste'],teyit:['egitmenler'],yuk:['operasyon'],kontrol:['operasyon'],sistem:['ayarlar']};
-const mob=()=>matchMedia('(max-width:760px)').matches;
+const mob=()=>matchMedia('(max-width:600px)').matches;
 
 /* ---------- state ---------- */
 const A={db:null,user:null,me:null,admin:false,write:false,ses:new Map(),prg:new Map(),prop:new Map(),set:{density:4},hist:[],iss:new Map(),fee:new Map(),names:{},got:{s:false},ver:0,desk:null,inst:'unavailable'};
