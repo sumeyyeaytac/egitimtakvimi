@@ -652,7 +652,7 @@ function drawDr(){
  ${locked?`<p class="note i"><b>Kesinleşmiş oturum.</b> Tarih ve saat kilitli. ${A.admin?'<button class="btn sm" id="unl">Kilidi aç</button>':'Tarih, saat veya durum değişikliği için Yöneticiye başvurun.'}</p>`:''}
  ${D.unlock?'<p class="note w"><b>Kilit açıldı.</b> Kaydederken gerekçe zorunlu.</p>':''}
  <form id="fm" class="fg" autocomplete="off">
-  <label>Program<select name="prog">${progs().map(x=>`<option value="${h(x.key)}"${s.prog===x.key?' selected':''}>${h(x.name)}</option>`).join('')}</select></label>
+  <label>Program<select name="prog">${progs().map(x=>`<option value="${h(x.key)}"${s.prog===x.key?' selected':''}>${h(x.name)}</option>`).join('')}${A.admin?'<option value="__new">+ Yeni program…</option>':''}</select></label>
   <label>Marka<input type="text" value="${h(BRAND[P(s.prog).brand]||'')}" disabled></label>
   <label>Oturum adı<input type="text" name="title" value="${h(s.title)}"></label>
   <label>Oturum no<input type="number" name="no" min="1" value="${h(s.no??'')}"></label>
@@ -799,7 +799,7 @@ function fail(e){const c=e&&e.code;if(c==='invalid_argument')toast('Bu işlem i�
 function openSeries(){
  const m=$('#md');m.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="font-size:17px">Tekrarlı seri oluştur</h3><button class="x0" id="mdX" aria-label="Kapat">×</button></div>
  <p class="mut" style="margin:0 0 12px;font-size:13px">Oturumlar “taslak, tarih önerilen, saat teyitsiz” olarak oluşturulur. Teyit geldikçe kesinleştirin.</p>
- <form id="sf" class="fg"><label>Program<select name="prog">${progs().map(x=>`<option value="${h(x.key)}">${h(x.name)}</option>`).join('')}</select></label>
+ <form id="sf" class="fg"><label>Program<select name="prog">${progs().map(x=>`<option value="${h(x.key)}">${h(x.name)}</option>`).join('')}${A.admin?'<option value="__new">+ Yeni program…</option>':''}</select></label>
  <label>Eğitmen<input type="text" name="instructor"></label><label>Oturum adı (isteğe bağlı)<input type="text" name="title"></label><label>İlk oturum no<input type="number" name="no" min="1" value="1"></label>
  <label>İlk tarih<input type="date" name="date" required></label><label>Tekrar<select name="every"><option value="7">Her hafta</option><option value="14">İki haftada bir</option></select></label>
  <label>Oturum sayısı<input type="number" name="n" min="1" max="52" value="6"></label><label>Başlangıç<input type="text" class="hhmm" inputmode="decimal" placeholder="20:00" maxlength="5" autocomplete="off" name="start"></label><label>Bitiş (biliniyorsa)<input type="text" class="hhmm" inputmode="decimal" placeholder="20:00" maxlength="5" autocomplete="off" name="end"></label></form>
@@ -922,6 +922,23 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.clas
  if(p.length>=2){h=+p[0];m=+p[1]}else{const d=p[0]||'';if(d.length<=2){h=+d;m=0}else if(d.length<=4){h=+d.slice(0,d.length-2);m=+d.slice(-2)}}
  if(h>=0&&h<24&&m>=0&&m<60&&h!==undefined){t.value=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');t.setCustomValidity('')}
  else t.setCustomValidity('Saati 24 saat biçiminde yazın, örn. 20:30');},true);
+</script>
+<script>
+/* Program listesinden yeni program oluştur (yalnız Yönetici) */
+document.addEventListener('change',async e=>{const t=e.target;if(t.name!=='prog'||t.value!=='__new')return;
+ const prev=[...t.options].find(o=>o.defaultSelected)?.value||t.options[0].value;
+ const name=(prompt('Yeni programın tam adı:')||'').trim();if(!name){t.value=prev;t.dispatchEvent(new Event('change',{bubbles:true}));return}
+ const short=(prompt('Takvimde görünecek kısa ad:',name.split(/\s+/).slice(0,2).join(' '))||name).trim();
+ const brand=confirm('Bu program Şuur Kitap Kulübü programı mı?\nTamam = Şuur · İptal = Özgün Eğitim Sanat')?'suur':'ozgun';
+ try{const db=await window.claude.use('db');const q=await db.collection('programs').get();const ps=q.docs.map(d=>({id:d.id,...d.data()}));
+  const pal=['#3B82B8','#C2410C','#0F766E','#A16207','#7C3AED','#BE185D','#15803D','#4F46E5','#B45309','#0E7490'];
+  const color=pal.find(c=>!ps.some(x=>(x.color||'').toLowerCase()===c.toLowerCase()))||pal[ps.length%pal.length];
+  let id=short.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'').slice(0,20)||'program';
+  while(ps.some(x=>x.id===id))id+='2';
+  await db.collection('programs').doc(id).set({name,short,brand,color,order:Math.max(0,...ps.map(x=>x.order||0))+1,days:[],pattern:'',unit:'Oturum {n}'});
+  const o=new Option(name,id);t.add(o,t.options.length-1);t.value=id;t.dispatchEvent(new Event('input',{bubbles:true}));
+ }catch(x){alert('Program oluşturulamadı: '+(x.message||x));t.value=prev}
+},true);
 </script>
 </body>
 </html>

@@ -32,3 +32,5 @@ Bibliyoterapi 3. oturum için 12 Şubat ile 5 Şubat arasında seçim · Yayınc
 - Bağlantıyı bilen herkes takvimi girişsiz görür (ücretler hariç).
 - Herkes kendi hesabını açabilir; yeni hesap Düzenleyici olur. Yönetici rolünü yalnız Yönetici verir (Ayarlar → Kullanıcılar).
 - Kesin oturum kilidi, zorunlu değişiklik geçmişi ve gizli ücretler aynen geçerli.
+- Yönetici, oturum ve seri formlarındaki Program listesinden "+ Yeni program…" ile program ekler (renk otomatik).
+- Ertele kutusunda +1/+2/+3 hafta kısayolu; Ekle düğmesi Paylaşım modunda da görünür.
